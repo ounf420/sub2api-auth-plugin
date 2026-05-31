@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <!-- 导航栏 -->
+  <nav class="bg-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <a href="/admin" class="flex-shrink-0 flex items-center">
+            <i class="fas fa-cogs text-blue-600 text-2xl mr-2"></i>
+            <span class="text-xl font-bold text-gray-800">管理后台</span>
+          </a>
+        </div>
+        <div class="flex items-center space-x-4">
+          <a href="/" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-home mr-1"></i> 首页
+          </a>
+          <a href="/admin/users" class="text-blue-600 font-medium">
+            <i class="fas fa-users mr-1"></i> 用户管理
+          </a>
+          <a href="/admin/logs" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-list mr-1"></i> 登录日志
+          </a>
+          <a href="/admin/platforms" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-plug mr-1"></i> 平台配置
+          </a>
+          <a href="/admin/settings" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-cog mr-1"></i> 系统设置
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主要内容 -->
+  <main class="max-w-7xl mx-auto mt-8 px-4">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800">用户管理</h1>
+      <div class="text-sm text-gray-500">
+        共 <%= pagination.total %> 个用户
+      </div>
+    </div>
+
+    <!-- 筛选器 -->
+    <div class="bg-white rounded-lg shadow p-4 mb-6">
+      <form action="/admin/users" method="GET" class="flex flex-wrap gap-4">
+        <div class="flex-1 min-w-[200px]">
+          <input type="text" name="search" value="<%= filters.search %>" 
+                 placeholder="搜索昵称或ID..." 
+                 class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+        </div>
+        <div class="min-w-[150px]">
+          <select name="platform" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+            <option value="">所有平台</option>
+            <% platforms.forEach(function(platform) { %>
+              <option value="<%= platform %>" <%= filters.platform === platform ? 'selected' : '' %>><%= platform %></option>
+            <% }); %>
+          </select>
+        </div>
+        <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          <i class="fas fa-search mr-1"></i> 搜索
+        </button>
+      </form>
+    </div>
+
+    <!-- 用户列表 -->
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">用户</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">平台</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">社交ID</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">性别</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">地区</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">注册时间</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% users.forEach(function(user) { %>
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                  <img src="<%= user.avatar || '/images/default-avatar.png' %>" alt="头像" class="w-10 h-10 rounded-full">
+                  <div class="ml-4">
+                    <div class="text-sm font-medium text-gray-900"><%= user.nickname || '未知用户' %></div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                  <%= user.platform %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= user.social_uid %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= user.gender || '-' %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= user.location || '-' %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= new Date(user.created_at).toLocaleString('zh-CN') %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <button onclick="deleteUser(<%= user.id %>)" class="text-red-600 hover:text-red-900">
+                  <i class="fas fa-trash mr-1"></i> 删除
+                </button>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 分页 -->
+    <% if (pagination.totalPages > 1) { %>
+      <div class="mt-6 flex justify-center">
+        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+          <% if (pagination.page > 1) { %>
+            <a href="?page=<%= pagination.page - 1 %>&platform=<%= filters.platform %>&search=<%= filters.search %>" 
+               class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+              <i class="fas fa-chevron-left"></i>
+            </a>
+          <% } %>
+          
+          <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+            <a href="?page=<%= i %>&platform=<%= filters.platform %>&search=<%= filters.search %>" 
+               class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium <%= i === pagination.page ? 'text-blue-600 bg-blue-50' : 'text-gray-700 hover:bg-gray-50' %>">
+              <%= i %>
+            </a>
+          <% } %>
+          
+          <% if (pagination.page < pagination.totalPages) { %>
+            <a href="?page=<%= pagination.page + 1 %>&platform=<%= filters.platform %>&search=<%= filters.search %>" 
+               class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+              <i class="fas fa-chevron-right"></i>
+            </a>
+          <% } %>
+        </nav>
+      </div>
+    <% } %>
+  </main>
+
+  <script>
+    async function deleteUser(id) {
+      if (!confirm('确定要删除这个用户吗？')) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/admin/users/${id}/delete`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          window.location.reload();
+        } else {
+          alert('删除失败: ' + (data.error || '未知错误'));
+        }
+      } catch (error) {
+        console.error('删除错误:', error);
+        alert('网络错误，请稍后重试');
+      }
+    }
+  </script>
+</body>
+</html>

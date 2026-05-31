@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+    }
+    .login-container {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .login-btn {
+      transition: all 0.2s ease;
+      border: 1px solid #e5e7eb;
+    }
+    .login-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .platform-icon {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="text-center mb-6">
+      <h2 class="text-xl font-semibold text-gray-800">快速登录</h2>
+      <p class="text-sm text-gray-500 mt-1">选择您的第三方账号</p>
+    </div>
+
+    <div class="space-y-3">
+      <!-- QQ -->
+      <button onclick="loginWith('qq')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-blue-500">
+          <i class="fab fa-qq text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">QQ登录</span>
+      </button>
+
+      <!-- 微信 -->
+      <button onclick="loginWith('wx')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-green-500">
+          <i class="fab fa-weixin text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">微信登录</span>
+      </button>
+
+      <!-- 支付宝 -->
+      <button onclick="loginWith('alipay')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-blue-600">
+          <i class="fab fa-alipay text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">支付宝登录</span>
+      </button>
+
+      <!-- 微博 -->
+      <button onclick="loginWith('sina')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-red-500">
+          <i class="fab fa-weibo text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">微博登录</span>
+      </button>
+
+      <!-- 百度 -->
+      <button onclick="loginWith('baidu')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-blue-700">
+          <i class="fab fa-baidu text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">百度登录</span>
+      </button>
+
+      <!-- 抖音 -->
+      <button onclick="loginWith('douyin')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-black">
+          <i class="fab fa-tiktok text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">抖音登录</span>
+      </button>
+
+      <!-- 华为 -->
+      <button onclick="loginWith('huawei')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-red-600">
+          <i class="fab fa-huawei text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">华为登录</span>
+      </button>
+
+      <!-- 小米 -->
+      <button onclick="loginWith('xiaomi')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-orange-500">
+          <i class="fab fa-xiaomi text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">小米登录</span>
+      </button>
+
+      <!-- 微软 -->
+      <button onclick="loginWith('microsoft')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-blue-800">
+          <i class="fab fa-microsoft text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">微软登录</span>
+      </button>
+
+      <!-- 飞书 -->
+      <button onclick="loginWith('feishu')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-blue-400">
+          <i class="fab fa-rocketchat text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">飞书登录</span>
+      </button>
+
+      <!-- 钉钉 -->
+      <button onclick="loginWith('dingtalk')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-blue-500">
+          <i class="fab fa-dingtalk text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">钉钉登录</span>
+      </button>
+
+      <!-- Gitee -->
+      <button onclick="loginWith('gitee')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-red-600">
+          <i class="fab fa-git-alt text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">Gitee登录</span>
+      </button>
+
+      <!-- GitHub -->
+      <button onclick="loginWith('github')" class="login-btn w-full flex items-center px-4 py-3 rounded-lg bg-white hover:bg-gray-50">
+        <div class="platform-icon text-gray-800">
+          <i class="fab fa-github text-xl"></i>
+        </div>
+        <span class="ml-3 text-gray-700">GitHub登录</span>
+      </button>
+    </div>
+
+    <!-- 用户信息 -->
+    <% if (user) { %>
+      <div class="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
+        <div class="flex items-center space-x-3">
+          <img src="<%= user.avatar || '/images/default-avatar.png' %>" alt="头像" class="w-10 h-10 rounded-full">
+          <div>
+            <p class="font-medium text-gray-800"><%= user.nickname %></p>
+            <p class="text-sm text-gray-500">已登录</p>
+          </div>
+        </div>
+      </div>
+    <% } %>
+  </div>
+
+  <script>
+    // 获取父窗口URL参数
+    const urlParams = new URLSearchParams(window.location.search);
+    const parentOrigin = urlParams.get('parent_origin') || '*';
+    const redirectUri = urlParams.get('redirect_uri') || '';
+
+    // 登录函数
+    async function loginWith(platform) {
+      try {
+        const response = await fetch(`/auth/login/${platform}?redirect=${encodeURIComponent(redirectUri)}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          if (data.qrcode) {
+            // 发送二维码到父窗口
+            window.parent.postMessage({
+              type: 'qrcode',
+              platform: platform,
+              url: data.qrcode
+            }, parentOrigin);
+          } else {
+            // 跳转到登录页面
+            window.location.href = data.url;
+          }
+        } else {
+          // 发送错误到父窗口
+          window.parent.postMessage({
+            type: 'error',
+            message: data.error || '登录失败'
+          }, parentOrigin);
+        }
+      } catch (error) {
+        console.error('登录错误:', error);
+        window.parent.postMessage({
+          type: 'error',
+          message: '网络错误，请稍后重试'
+        }, parentOrigin);
+      }
+    }
+
+    // 监听来自父窗口的消息
+    window.addEventListener('message', function(event) {
+      if (event.data.type === 'logout') {
+        // 处理登出
+        fetch('/auth/logout', { method: 'POST' })
+          .then(() => {
+            window.parent.postMessage({
+              type: 'logged_out'
+            }, parentOrigin);
+            window.location.reload();
+          });
+      }
+    });
+
+    // 检查URL中是否有token（登录回调后）
+    const token = urlParams.get('token');
+    if (token) {
+      // 发送token到父窗口
+      window.parent.postMessage({
+        type: 'login_success',
+        token: token
+      }, parentOrigin);
+      
+      // 清除URL中的token
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <!-- 导航栏 -->
+  <nav class="bg-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <a href="/admin" class="flex-shrink-0 flex items-center">
+            <i class="fas fa-cogs text-blue-600 text-2xl mr-2"></i>
+            <span class="text-xl font-bold text-gray-800">管理后台</span>
+          </a>
+        </div>
+        <div class="flex items-center space-x-4">
+          <a href="/" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-home mr-1"></i> 首页
+          </a>
+          <a href="/admin/users" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-users mr-1"></i> 用户管理
+          </a>
+          <a href="/admin/logs" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-list mr-1"></i> 登录日志
+          </a>
+          <a href="/admin/platforms" class="text-blue-600 font-medium">
+            <i class="fas fa-plug mr-1"></i> 平台配置
+          </a>
+          <a href="/admin/settings" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-cog mr-1"></i> 系统设置
+          </a>
+          <a href="/admin/api-docs" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-book mr-1"></i> API文档
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主要内容 -->
+  <main class="max-w-4xl mx-auto mt-8 px-4">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800">平台配置</h1>
+      <div class="text-sm text-gray-500">
+        配置各个登录平台的启用状态
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <p class="text-gray-600 mb-6">选择要启用的登录平台，用户只能使用已启用的平台进行登录。</p>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <% platforms.forEach(function(platform) { %>
+          <div class="border rounded-lg p-4 hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center">
+                <i class="fab fa-<%= platform.icon %> text-2xl text-gray-700 mr-3"></i>
+                <div>
+                  <h3 class="font-medium text-gray-800"><%= platform.name %></h3>
+                  <p class="text-xs text-gray-500"><%= platform.id %></p>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" 
+                       class="sr-only peer platform-toggle" 
+                       data-platform="<%= platform.id %>"
+                       <%= platform.enabled ? 'checked' : '' %>>
+                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+              </label>
+            </div>
+            
+            <div class="space-y-2">
+              <div>
+                <label class="block text-xs text-gray-500">AppID</label>
+                <input type="text" 
+                       class="w-full px-3 py-1 text-sm border rounded focus:outline-none focus:border-blue-500 platform-appid"
+                       data-platform="<%= platform.id %>"
+                       value="<%= platform.appid || '' %>"
+                       placeholder="选填，使用全局配置">
+              </div>
+              <div>
+                <label class="block text-xs text-gray-500">AppKey</label>
+                <input type="password" 
+                       class="w-full px-3 py-1 text-sm border rounded focus:outline-none focus:border-blue-500 platform-appkey"
+                       data-platform="<%= platform.id %>"
+                       value="<%= platform.appkey || '' %>"
+                       placeholder="选填，使用全局配置">
+              </div>
+            </div>
+            
+            <button onclick="savePlatform('<%= platform.id %>')" 
+                    class="mt-3 w-full px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded hover:bg-gray-200">
+              <i class="fas fa-save mr-1"></i> 保存
+            </button>
+          </div>
+        <% }); %>
+      </div>
+      
+      <div class="mt-6 flex justify-between items-center pt-4 border-t">
+        <button onclick="toggleAll(true)" class="px-4 py-2 text-sm bg-green-600 text-white rounded hover:bg-green-700">
+          <i class="fas fa-check-double mr-1"></i> 全部启用
+        </button>
+        <button onclick="toggleAll(false)" class="px-4 py-2 text-sm bg-red-600 text-white rounded hover:bg-red-700">
+          <i class="fas fa-times-circle mr-1"></i> 全部禁用
+        </button>
+      </div>
+    </div>
+
+    <!-- 使用说明 -->
+    <div class="mt-6 bg-blue-50 rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-blue-800 mb-3">
+        <i class="fas fa-info-circle mr-2"></i>
+        配置说明
+      </h3>
+      <ul class="text-sm text-blue-700 space-y-2">
+        <li><i class="fas fa-check mr-2"></i> <strong>全局配置</strong>：在"系统设置"中配置的AppID和AppKey会作为默认值使用</li>
+        <li><i class="fas fa-check mr-2"></i> <strong>单独配置</strong>：如果某个平台需要单独的AppID/AppKey，可以在这里单独配置</li>
+        <li><i class="fas fa-check mr-2"></i> <strong>启用/禁用</strong>：禁用的平台不会在登录页面显示</li>
+        <li><i class="fas fa-check mr-2"></i> <strong>获取凭证</strong>：访问 <a href="https://login.cxavn.cn/" target="_blank" class="underline">login.cxavn.cn</a> 申请AppID和AppKey</li>
+      </ul>
+    </div>
+  </main>
+
+  <script>
+    // 保存单个平台配置
+    async function savePlatform(platform) {
+      const enabled = document.querySelector(`.platform-toggle[data-platform="${platform}"]`).checked;
+      const appid = document.querySelector(`.platform-appid[data-platform="${platform}"]`).value;
+      const appkey = document.querySelector(`.platform-appkey[data-platform="${platform}"]`).value;
+      
+      try {
+        const response = await fetch(`/admin/platforms/${platform}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled, appid, appkey })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          // 显示成功提示
+          const btn = event.target;
+          const originalText = btn.innerHTML;
+          btn.innerHTML = '<i class="fas fa-check mr-1"></i> 已保存';
+          btn.classList.add('bg-green-100', 'text-green-700');
+          
+          setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.classList.remove('bg-green-100', 'text-green-700');
+          }, 2000);
+        } else {
+          alert('保存失败: ' + (result.error || '未知错误'));
+        }
+      } catch (error) {
+        console.error('保存错误:', error);
+        alert('网络错误，请稍后重试');
+      }
+    }
+
+    // 全部启用/禁用
+    async function toggleAll(enabled) {
+      const toggles = document.querySelectorAll('.platform-toggle');
+      
+      for (const toggle of toggles) {
+        toggle.checked = enabled;
+        const platform = toggle.dataset.platform;
+        
+        try {
+          await fetch(`/admin/platforms/${platform}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled })
+          });
+        } catch (error) {
+          console.error(`保存 ${platform} 失败:`, error);
+        }
+      }
+      
+      alert(enabled ? '已全部启用' : '已全部禁用');
+    }
+  </script>
+</body>
+</html>

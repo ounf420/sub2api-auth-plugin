@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  auth-plugin:
+    build: .
+    container_name: sub2api-auth-plugin
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - sub2api-network
+
+networks:
+  sub2api-network:
+    external: true

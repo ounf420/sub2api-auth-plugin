@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <!-- 导航栏 -->
+  <nav class="bg-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <a href="/admin" class="flex-shrink-0 flex items-center">
+            <i class="fas fa-cogs text-blue-600 text-2xl mr-2"></i>
+            <span class="text-xl font-bold text-gray-800">管理后台</span>
+          </a>
+        </div>
+        <div class="flex items-center space-x-4">
+          <a href="/" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-home mr-1"></i> 首页
+          </a>
+          <a href="/admin/users" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-users mr-1"></i> 用户管理
+          </a>
+          <a href="/admin/logs" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-list mr-1"></i> 登录日志
+          </a>
+          <a href="/admin/platforms" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-plug mr-1"></i> 平台配置
+          </a>
+          <a href="/admin/settings" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-cog mr-1"></i> 系统设置
+          </a>
+          <a href="/admin/api-docs" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-book mr-1"></i> API文档
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主要内容 -->
+  <main class="max-w-7xl mx-auto mt-8 px-4">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">仪表盘</h1>
+
+    <!-- 统计卡片 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+            <i class="fas fa-users text-2xl"></i>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm text-gray-500">总用户数</p>
+            <p class="text-2xl font-bold text-gray-800"><%= stats.userCount %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="p-3 rounded-full bg-green-100 text-green-600">
+            <i class="fas fa-sign-in-alt text-2xl"></i>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm text-gray-500">今日登录</p>
+            <p class="text-2xl font-bold text-gray-800"><%= stats.todayLogins %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="p-3 rounded-full bg-purple-100 text-purple-600">
+            <i class="fas fa-plug text-2xl"></i>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm text-gray-500">支持平台</p>
+            <p class="text-2xl font-bold text-gray-800">13</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+            <i class="fas fa-chart-line text-2xl"></i>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm text-gray-500">活跃平台</p>
+            <p class="text-2xl font-bold text-gray-800"><%= stats.platformStats.length %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- 平台统计 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">平台统计</h2>
+        <% if (stats.platformStats.length > 0) { %>
+          <div class="space-y-4">
+            <% stats.platformStats.forEach(function(stat) { %>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <span class="text-gray-700"><%= stat.platform %></span>
+                </div>
+                <div class="flex items-center">
+                  <div class="w-32 bg-gray-200 rounded-full h-2 mr-3">
+                    <div class="bg-blue-600 h-2 rounded-full" style="width: <%= (stat.count / stats.userCount * 100) %>%"></div>
+                  </div>
+                  <span class="text-sm font-medium text-gray-600"><%= stat.count %></span>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <p class="text-gray-500 text-center py-4">暂无数据</p>
+        <% } %>
+      </div>
+
+      <!-- 最近登录 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">最近登录</h2>
+        <% if (stats.recentLogins.length > 0) { %>
+          <div class="space-y-4">
+            <% stats.recentLogins.forEach(function(login) { %>
+              <div class="flex items-center space-x-3">
+                <img src="<%= login.avatar || '/images/default-avatar.png' %>" alt="头像" class="w-8 h-8 rounded-full">
+                <div class="flex-1">
+                  <p class="text-sm font-medium text-gray-800"><%= login.nickname || '未知用户' %></p>
+                  <p class="text-xs text-gray-500"><%= login.platform %> · <%= new Date(login.login_at).toLocaleString('zh-CN') %></p>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <p class="text-gray-500 text-center py-4">暂无登录记录</p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- 快速操作 -->
+    <div class="mt-8 bg-white rounded-lg shadow p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">快速操作</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <a href="/admin/users" class="flex flex-col items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100">
+          <i class="fas fa-users text-blue-600 text-2xl mb-2"></i>
+          <span class="text-sm text-blue-800">用户管理</span>
+        </a>
+        <a href="/admin/platforms" class="flex flex-col items-center p-4 bg-green-50 rounded-lg hover:bg-green-100">
+          <i class="fas fa-plug text-green-600 text-2xl mb-2"></i>
+          <span class="text-sm text-green-800">平台配置</span>
+        </a>
+        <a href="/admin/settings" class="flex flex-col items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100">
+          <i class="fas fa-cog text-purple-600 text-2xl mb-2"></i>
+          <span class="text-sm text-purple-800">系统设置</span>
+        </a>
+        <a href="/admin/api-docs" class="flex flex-col items-center p-4 bg-yellow-50 rounded-lg hover:bg-yellow-100">
+          <i class="fas fa-book text-yellow-600 text-2xl mb-2"></i>
+          <span class="text-sm text-yellow-800">API文档</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 自动刷新页面（可选）
+    // setTimeout(() => window.location.reload(), 30000);
+  </script>
+</body>
+</html>

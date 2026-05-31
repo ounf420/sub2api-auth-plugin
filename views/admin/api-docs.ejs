@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+  <style>
+    pre[class*="language-"] {
+      margin: 0;
+      border-radius: 0.5rem;
+    }
+    .api-section {
+      scroll-margin-top: 2rem;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <!-- 导航栏 -->
+  <nav class="bg-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <a href="/admin" class="flex-shrink-0 flex items-center">
+            <i class="fas fa-cogs text-blue-600 text-2xl mr-2"></i>
+            <span class="text-xl font-bold text-gray-800">管理后台</span>
+          </a>
+        </div>
+        <div class="flex items-center space-x-4">
+          <a href="/" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-home mr-1"></i> 首页
+          </a>
+          <a href="/admin/users" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-users mr-1"></i> 用户管理
+          </a>
+          <a href="/admin/logs" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-list mr-1"></i> 登录日志
+          </a>
+          <a href="/admin/platforms" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-plug mr-1"></i> 平台配置
+          </a>
+          <a href="/admin/settings" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-cog mr-1"></i> 系统设置
+          </a>
+          <a href="/admin/api-docs" class="text-blue-600 font-medium">
+            <i class="fas fa-book mr-1"></i> API文档
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主要内容 -->
+  <main class="max-w-7xl mx-auto mt-8 px-4">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">API文档</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <!-- 侧边导航 -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-lg shadow p-4 sticky top-8">
+          <h3 class="font-semibold text-gray-800 mb-4">目录</h3>
+          <nav class="space-y-2">
+            <a href="#overview" class="block text-blue-600 hover:text-blue-800">概述</a>
+            <a href="#authentication" class="block text-blue-600 hover:text-blue-800">认证方式</a>
+            <a href="#get-login-url" class="block text-gray-600 hover:text-blue-800 pl-4">获取登录URL</a>
+            <a href="#handle-callback" class="block text-gray-600 hover:text-blue-800 pl-4">处理回调</a>
+            <a href="#verify-token" class="block text-gray-600 hover:text-blue-800 pl-4">验证Token</a>
+            <a href="#get-user" class="block text-gray-600 hover:text-blue-800 pl-4">获取用户信息</a>
+            <a href="#platforms" class="block text-gray-600 hover:text-blue-800 pl-4">获取平台列表</a>
+            <a href="#admin-api" class="block text-blue-600 hover:text-blue-800">管理员API</a>
+            <a href="#admin-users" class="block text-gray-600 hover:text-blue-800 pl-4">用户列表</a>
+            <a href="#admin-logs" class="block text-gray-600 hover:text-blue-800 pl-4">登录日志</a>
+            <a href="#admin-stats" class="block text-gray-600 hover:text-blue-800 pl-4">统计数据</a>
+            <a href="#integration" class="block text-blue-600 hover:text-blue-800">Sub2API集成</a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- API文档内容 -->
+      <div class="lg:col-span-3 space-y-8">
+        <!-- 概述 -->
+        <section id="overview" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">概述</h2>
+          <p class="text-gray-600 mb-4">
+            Sub2API聚合登录插件提供RESTful API接口，支持13种第三方登录平台。所有API返回JSON格式数据。
+          </p>
+          <div class="bg-gray-50 rounded-lg p-4">
+            <h4 class="font-semibold text-gray-700 mb-2">基础信息</h4>
+            <ul class="text-sm text-gray-600 space-y-1">
+              <li><strong>Base URL:</strong> <code>http://localhost:3001</code></li>
+              <li><strong>Content-Type:</strong> <code>application/json</code></li>
+              <li><strong>字符编码:</strong> UTF-8</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 认证方式 -->
+        <section id="authentication" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">认证方式</h2>
+          <p class="text-gray-600 mb-4">API支持两种认证方式：</p>
+          
+          <div class="space-y-4">
+            <div class="border-l-4 border-blue-500 pl-4">
+              <h4 class="font-semibold text-gray-700">1. JWT Token认证</h4>
+              <p class="text-sm text-gray-600">在请求头中携带Authorization字段</p>
+              <pre class="mt-2"><code class="language-bash">Authorization: Bearer &lt;your-jwt-token&gt;</code></pre>
+            </div>
+            
+            <div class="border-l-4 border-green-500 pl-4">
+              <h4 class="font-semibold text-gray-700">2. 管理员认证</h4>
+              <p class="text-sm text-gray-600">管理员API需要携带Admin Token</p>
+              <pre class="mt-2"><code class="language-bash">X-Admin-Token: &lt;your-admin-token&gt;</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 获取登录URL -->
+        <section id="get-login-url" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">获取登录URL</h2>
+          <div class="flex items-center mb-4">
+            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium mr-3">GET</span>
+            <code class="text-gray-700">/api/login/{platform}</code>
+          </div>
+          
+          <h4 class="font-semibold text-gray-700 mb-2">路径参数</h4>
+          <div class="bg-gray-50 rounded-lg p-4 mb-4">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left">
+                  <th class="pb-2">参数</th>
+                  <th class="pb-2">类型</th>
+                  <th class="pb-2">说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="py-1"><code>platform</code></td>
+                  <td class="py-1">string</td>
+                  <td class="py-1">登录平台（qq, wx, alipay, sina, baidu, douyin, huawei, xiaomi, microsoft, feishu, dingtalk, gitee, github）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="font-semibold text-gray-700 mb-2">响应示例</h4>
+          <pre class="mb-4"><code class="language-json">{
+  "success": true,
+  "url": "https://graph.qq.com/oauth2.0/...",
+  "qrcode": null,
+  "state": "abc123def456"
+}</code></pre>
+
+          <h4 class="font-semibold text-gray-700 mb-2">错误响应</h4>
+          <pre><code class="language-json">{
+  "error": "不支持的登录平台"
+}</code></pre>
+        </section>
+
+        <!-- 处理回调 -->
+        <section id="handle-callback" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">处理回调</h2>
+          <div class="flex items-center mb-4">
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium mr-3">POST</span>
+            <code class="text-gray-700">/api/callback</code>
+          </div>
+          
+          <h4 class="font-semibold text-gray-700 mb-2">请求体</h4>
+          <div class="bg-gray-50 rounded-lg p-4 mb-4">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left">
+                  <th class="pb-2">参数</th>
+                  <th class="pb-2">类型</th>
+                  <th class="pb-2">必填</th>
+                  <th class="pb-2">说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="py-1"><code>platform</code></td>
+                  <td class="py-1">string</td>
+                  <td class="py-1">是</td>
+                  <td class="py-1">登录平台</td>
+                </tr>
+                <tr>
+                  <td class="py-1"><code>code</code></td>
+                  <td class="py-1">string</td>
+                  <td class="py-1">是</td>
+                  <td class="py-1">授权码</td>
+                </tr>
+                <tr>
+                  <td class="py-1"><code>state</code></td>
+                  <td class="py-1">string</td>
+                  <td class="py-1">否</td>
+                  <td class="py-1">状态码</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="font-semibold text-gray-700 mb-2">请求示例</h4>
+          <pre class="mb-4"><code class="language-bash">curl -X POST http://localhost:3001/api/callback \
+  -H "Content-Type: application/json" \
+  -d '{
+    "platform": "qq",
+    "code": "520DD95263C1CFEA0870FBB66E******"
+  }'</code></pre>
+
+          <h4 class="font-semibold text-gray-700 mb-2">响应示例</h4>
+          <pre><code class="language-json">{
+  "success": true,
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "social_uid": "AD3F5033279C8187CBCBB29235D5F827",
+    "platform": "qq",
+    "nickname": "大白",
+    "avatar": "https://thirdqq.qlogo.cn/...",
+    "gender": "男",
+    "location": "北京市"
+  }
+}</code></pre>
+        </section>
+
+        <!-- 验证Token -->
+        <section id="verify-token" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">验证Token</h2>
+          <div class="flex items-center mb-4">
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium mr-3">POST</span>
+            <code class="text-gray-700">/api/verify</code>
+          </div>
+          
+          <h4 class="font-semibold text-gray-700 mb-2">请求体</h4>
+          <pre class="mb-4"><code class="language-json">{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}</code></pre>
+
+          <h4 class="font-semibold text-gray-700 mb-2">响应示例</h4>
+          <pre><code class="language-json">{
+  "success": true,
+  "user": {
+    "userId": 1,
+    "socialUid": "AD3F5033279C8187CBCBB29235D5F827",
+    "platform": "qq",
+    "nickname": "大白"
+  }
+}</code></pre>
+        </section>
+
+        <!-- 获取用户信息 -->
+        <section id="get-user" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">获取用户信息</h2>
+          <div class="flex items-center mb-4">
+            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium mr-3">GET</span>
+            <code class="text-gray-700">/api/user/{social_uid}</code>
+          </div>
+          
+          <h4 class="font-semibold text-gray-700 mb-2">请求头</h4>
+          <pre class="mb-4"><code class="language-bash">Authorization: Bearer &lt;your-jwt-token&gt;</code></pre>
+
+          <h4 class="font-semibold text-gray-700 mb-2">查询参数</h4>
+          <div class="bg-gray-50 rounded-lg p-4 mb-4">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left">
+                  <th class="pb-2">参数</th>
+                  <th class="pb-2">类型</th>
+                  <th class="pb-2">必填</th>
+                  <th class="pb-2">说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="py-1"><code>platform</code></td>
+                  <td class="py-1">string</td>
+                  <td class="py-1">否</td>
+                  <td class="py-1">登录平台（用于区分同一用户在不同平台的账号）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="font-semibold text-gray-700 mb-2">响应示例</h4>
+          <pre><code class="language-json">{
+  "success": true,
+  "user": {
+    "id": 1,
+    "social_uid": "AD3F5033279C8187CBCBB29235D5F827",
+    "platform": "qq",
+    "nickname": "大白",
+    "avatar": "https://thirdqq.qlogo.cn/...",
+    "gender": "男",
+    "location": "北京市",
+    "email": null,
+    "phone": null,
+    "created_at": "2024-01-01T00:00:00.000Z",
+    "updated_at": "2024-01-01T00:00:00.000Z"
+  }
+}</code></pre>
+        </section>
+
+        <!-- 获取平台列表 -->
+        <section id="platforms" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">获取平台列表</h2>
+          <div class="flex items-center mb-4">
+            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium mr-3">GET</span>
+            <code class="text-gray-700">/api/platforms</code>
+          </div>
+          
+          <h4 class="font-semibold text-gray-700 mb-2">响应示例</h4>
+          <pre><code class="language-json">{
+  "success": true,
+  "platforms": [
+    { "id": "qq", "name": "QQ", "icon": "qq" },
+    { "id": "wx", "name": "微信", "icon": "wechat" },
+    { "id": "alipay", "name": "支付宝", "icon": "alipay" },
+    // ... 其他平台
+  ]
+}</code></pre>
+        </section>
+
+        <!-- 管理员API -->
+        <section id="admin-api" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">管理员API</h2>
+          <p class="text-gray-600 mb-4">管理员API需要在请求头中携带Admin Token：</p>
+          <pre><code class="language-bash">X-Admin-Token: &lt;your-admin-token&gt;</code></pre>
+        </section>
+
+        <!-- 用户列表 -->
+        <section id="admin-users" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">获取用户列表</h2>
+          <div class="flex items-center mb-4">
+            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium mr-3">GET</span>
+            <code class="text-gray-700">/api/users</code>
+          </div>
+          
+          <h4 class="font-semibold text-gray-700 mb-2">查询参数</h4>
+          <div class="bg-gray-50 rounded-lg p-4 mb-4">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left">
+                  <th class="pb-2">参数</th>
+                  <th class="pb-2">类型</th>
+                  <th class="pb-2">默认值</th>
+                  <th class="pb-2">说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="py-1"><code>page</code></td>
+                  <td class="py-1">integer</td>
+                  <td class="py-1">1</td>
+                  <td class="py-1">页码</td>
+                </tr>
+                <tr>
+                  <td class="py-1"><code>limit</code></td>
+                  <td class="py-1">integer</td>
+                  <td class="py-1">20</td>
+                  <td class="py-1">每页数量</td>
+                </tr>
+                <tr>
+                  <td class="py-1"><code>platform</code></td>
+                  <td class="py-1">string</td>
+                  <td class="py-1">-</td>
+                  <td class="py-1">按平台筛选</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="font-semibold text-gray-700 mb-2">响应示例</h4>
+          <pre><code class="language-json">{
+  "success": true,
+  "users": [
+    {
+      "id": 1,
+      "social_uid": "AD3F5033279C8187CBCBB29235D5F827",
+      "platform": "qq",
+      "nickname": "大白",
+      "avatar": "https://thirdqq.qlogo.cn/...",
+      "created_at": "2024-01-01T00:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 100,
+    "totalPages": 5
+  }
+}</code></pre>
+        </section>
+
+        <!-- 登录日志 -->
+        <section id="admin-logs" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">获取登录日志</h2>
+          <div class="flex items-center mb-4">
+            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium mr-3">GET</span>
+            <code class="text-gray-700">/api/logs</code>
+          </div>
+          
+          <h4 class="font-semibold text-gray-700 mb-2">响应示例</h4>
+          <pre><code class="language-json">{
+  "success": true,
+  "logs": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "platform": "qq",
+      "ip": "127.0.0.1",
+      "user_agent": "Mozilla/5.0...",
+      "login_at": "2024-01-01T00:00:00.000Z",
+      "nickname": "大白",
+      "avatar": "https://thirdqq.qlogo.cn/..."
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 50,
+    "total": 1000,
+    "totalPages": 20
+  }
+}</code></pre>
+        </section>
+
+        <!-- 统计数据 -->
+        <section id="admin-stats" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">获取统计数据</h2>
+          <div class="flex items-center mb-4">
+            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium mr-3">GET</span>
+            <code class="text-gray-700">/api/stats</code>
+          </div>
+          
+          <h4 class="font-semibold text-gray-700 mb-2">响应示例</h4>
+          <pre><code class="language-json">{
+  "success": true,
+  "stats": {
+    "userCount": 1000,
+    "todayLogins": 50,
+    "platformStats": [
+      { "platform": "qq", "count": 500 },
+      { "platform": "wx", "count": 300 },
+      { "platform": "github", "count": 200 }
+    ]
+  }
+}</code></pre>
+        </section>
+
+        <!-- Sub2API集成 -->
+        <section id="integration" class="api-section bg-white rounded-lg shadow p-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">Sub2API集成指南</h2>
+          
+          <div class="space-y-6">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-700 mb-3">方式一：iframe嵌入</h3>
+              <p class="text-gray-600 mb-3">将聚合登录页面嵌入到Sub2API管理后台：</p>
+              <pre><code class="language-html">&lt;!-- 在Sub2API管理后台页面中嵌入 --&gt;
+&lt;iframe 
+  src="http://localhost:3001/embed?parent_origin=https://your-sub2api-domain.com" 
+  width="400" 
+  height="600"
+  frameborder="0"
+&gt;&lt;/iframe&gt;
+
+&lt;script&gt;
+// 监听来自iframe的消息
+window.addEventListener('message', function(event) {
+  if (event.data.type === 'login_success') {
+    // 登录成功，获取token
+    const token = event.data.token;
+    console.log('用户登录成功，token:', token);
+    
+    // 将token发送到Sub2API后端
+    fetch('/api/auth/callback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token })
+    });
+  }
+});
+&lt;/script&gt;</code></pre>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-semibold text-gray-700 mb-3">方式二：API调用</h3>
+              <p class="text-gray-600 mb-3">在Sub2API后端直接调用聚合登录API：</p>
+              <pre><code class="language-go">// Go示例代码
+package auth
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http"
+)
+
+type CaihongAuth struct {
+	BaseURL string
+}
+
+type LoginResponse struct {
+	Success bool   `json:"success"`
+	URL     string `json:"url"`
+	QRCode  string `json:"qrcode"`
+	State   string `json:"state"`
+}
+
+type CallbackResponse struct {
+	Success bool   `json:"success"`
+	Token   string `json:"token"`
+	User    struct {
+		ID        int    `json:"id"`
+		SocialUID string `json:"social_uid"`
+		Platform  string `json:"platform"`
+		Nickname  string `json:"nickname"`
+		Avatar    string `json:"avatar"`
+	} `json:"user"`
+}
+
+func (c *CaihongAuth) GetLoginURL(platform string) (*LoginResponse, error) {
+	resp, err := http.Get(fmt.Sprintf("%s/api/login/%s", c.BaseURL, platform))
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	var result LoginResponse
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+func (c *CaihongAuth) HandleCallback(platform, code string) (*CallbackResponse, error) {
+	data := map[string]string{
+		"platform": platform,
+		"code":     code,
+	}
+	jsonData, _ := json.Marshal(data)
+
+	resp, err := http.Post(
+		fmt.Sprintf("%s/api/callback", c.BaseURL),
+		"application/json",
+		bytes.NewBuffer(jsonData),
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	var result CallbackResponse
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}</code></pre>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-semibold text-gray-700 mb-3">方式三：OAuth代理</h3>
+              <p class="text-gray-600 mb-3">将聚合登录作为OAuth提供者集成到Sub2API：</p>
+              <pre><code class="language-javascript">// Node.js示例代码
+const axios = require('axios');
+
+class Sub2APIAuthPlugin {
+  constructor(authServiceURL, adminToken) {
+    this.authServiceURL = authServiceURL;
+    this.adminToken = adminToken;
+  }
+
+  // 获取登录URL
+  async getLoginURL(platform) {
+    const response = await axios.get(
+      `${this.authServiceURL}/api/login/${platform}`
+    );
+    return response.data;
+  }
+
+  // 处理回调
+  async handleCallback(platform, code) {
+    const response = await axios.post(
+      `${this.authServiceURL}/api/callback`,
+      { platform, code }
+    );
+    return response.data;
+  }
+
+  // 验证token
+  async verifyToken(token) {
+    const response = await axios.post(
+      `${this.authServiceURL}/api/verify`,
+      { token }
+    );
+    return response.data;
+  }
+
+  // 获取用户列表（管理员）
+  async getUsers(page = 1, limit = 20) {
+    const response = await axios.get(
+      `${this.authServiceURL}/api/users?page=${page}&limit=${limit}`,
+      { headers: { 'X-Admin-Token': this.adminToken } }
+    );
+    return response.data;
+  }
+}
+
+// 使用示例
+const authPlugin = new Sub2APIAuthPlugin(
+  'http://localhost:3001',
+  'your-admin-token'
+);
+
+module.exports = Sub2APIAuthPlugin;</code></pre>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-go.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <!-- 导航栏 -->
+  <nav class="bg-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <a href="/admin" class="flex-shrink-0 flex items-center">
+            <i class="fas fa-cogs text-blue-600 text-2xl mr-2"></i>
+            <span class="text-xl font-bold text-gray-800">管理后台</span>
+          </a>
+        </div>
+        <div class="flex items-center space-x-4">
+          <a href="/" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-home mr-1"></i> 首页
+          </a>
+          <a href="/admin/users" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-users mr-1"></i> 用户管理
+          </a>
+          <a href="/admin/logs" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-list mr-1"></i> 登录日志
+          </a>
+          <a href="/admin/platforms" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-plug mr-1"></i> 平台配置
+          </a>
+          <a href="/admin/settings" class="text-blue-600 font-medium">
+            <i class="fas fa-cog mr-1"></i> 系统设置
+          </a>
+          <a href="/admin/api-docs" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-book mr-1"></i> API文档
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主要内容 -->
+  <main class="max-w-4xl mx-auto mt-8 px-4">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">系统配置</h1>
+
+    <!-- 聚合登录配置 -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">
+        <i class="fas fa-key text-blue-600 mr-2"></i>
+        聚合登录配置
+      </h2>
+      <p class="text-gray-600 mb-4">配置彩虹聚合登录的API地址和密钥，用于第三方登录功能。</p>
+      
+      <form id="caihongForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">API地址</label>
+          <input type="url" name="api_url" 
+                 value="<%= settings.caihong_api_url || 'https://login.cxavn.cn/' %>"
+                 placeholder="https://login.cxavn.cn/"
+                 class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+          <p class="text-xs text-gray-500 mt-1">聚合登录服务的API地址，如 https://login.cxavn.cn/</p>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">AppID</label>
+          <input type="text" name="appid" 
+                 value="<%= settings.caihong_appid || '' %>"
+                 placeholder="请输入AppID"
+                 class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+          <p class="text-xs text-gray-500 mt-1">在聚合登录平台申请的应用ID</p>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">AppKey</label>
+          <input type="password" name="appkey" 
+                 value="<%= settings.caihong_appkey || '' %>"
+                 placeholder="请输入AppKey"
+                 class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+          <p class="text-xs text-gray-500 mt-1">在聚合登录平台申请的应用密钥</p>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">回调地址</label>
+          <input type="url" name="callback_url" 
+                 value="<%= settings.caihong_callback_url || 'http://localhost:3001/auth/callback' %>"
+                 placeholder="http://localhost:3001/auth/callback"
+                 class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+          <p class="text-xs text-gray-500 mt-1">登录成功后的回调地址，需要在聚合登录平台配置</p>
+        </div>
+        
+        <div class="flex items-center justify-between pt-4 border-t">
+          <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <i class="fas fa-save mr-1"></i> 保存配置
+          </button>
+          <button type="button" onclick="testConnection()" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+            <i class="fas fa-plug mr-1"></i> 测试连接
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 站点配置 -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">
+        <i class="fas fa-globe text-purple-600 mr-2"></i>
+        站点配置
+      </h2>
+      
+      <form id="siteForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">站点名称</label>
+          <input type="text" name="site_name" 
+                 value="<%= settings.site_name || 'Sub2API 聚合登录' %>"
+                 class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+        </div>
+        
+        <div class="flex items-center">
+          <input type="checkbox" name="allow_register" id="allow_register"
+                 <%= settings.allow_register === '1' ? 'checked' : '' %>
+                 class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+          <label for="allow_register" class="ml-2 block text-sm text-gray-900">
+            允许新用户注册
+          </label>
+        </div>
+        
+        <div class="pt-4 border-t">
+          <button type="submit" class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+            <i class="fas fa-save mr-1"></i> 保存站点配置
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 当前配置状态 -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">
+        <i class="fas fa-info-circle text-green-600 mr-2"></i>
+        当前配置状态
+      </h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 bg-gray-50 rounded-lg">
+          <p class="text-sm text-gray-500">API地址</p>
+          <p class="font-medium text-gray-800" id="currentApiUrl"><%= settings.caihong_api_url || '未配置' %></p>
+        </div>
+        <div class="p-4 bg-gray-50 rounded-lg">
+          <p class="text-sm text-gray-500">AppID</p>
+          <p class="font-medium text-gray-800" id="currentAppId"><%= settings.caihong_appid ? '已配置' : '未配置' %></p>
+        </div>
+        <div class="p-4 bg-gray-50 rounded-lg">
+          <p class="text-sm text-gray-500">AppKey</p>
+          <p class="font-medium text-gray-800" id="currentAppKey"><%= settings.caihong_appkey ? '已配置' : '未配置' %></p>
+        </div>
+        <div class="p-4 bg-gray-50 rounded-lg">
+          <p class="text-sm text-gray-500">回调地址</p>
+          <p class="font-medium text-gray-800" id="currentCallbackUrl"><%= settings.caihong_callback_url || '未配置' %></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 保存聚合登录配置
+    document.getElementById('caihongForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      
+      // 处理checkbox
+      data.allow_register = formData.has('allow_register') ? '1' : '0';
+      
+      try {
+        const response = await fetch('/admin/caihong-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('配置已保存！');
+          // 更新显示
+          document.getElementById('currentApiUrl').textContent = data.api_url;
+          document.getElementById('currentAppId').textContent = data.appid ? '已配置' : '未配置';
+          document.getElementById('currentAppKey').textContent = data.appkey ? '已配置' : '未配置';
+          document.getElementById('currentCallbackUrl').textContent = data.callback_url;
+        } else {
+          alert('保存失败: ' + (result.error || '未知错误'));
+        }
+      } catch (error) {
+        console.error('保存错误:', error);
+        alert('网络错误，请稍后重试');
+      }
+    });
+
+    // 保存站点配置
+    document.getElementById('siteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const data = {};
+      data.site_name = formData.get('site_name');
+      data.allow_register = formData.has('allow_register') ? '1' : '0';
+      
+      try {
+        const response = await fetch('/admin/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('站点配置已保存！');
+        } else {
+          alert('保存失败: ' + (result.error || '未知错误'));
+        }
+      } catch (error) {
+        console.error('保存错误:', error);
+        alert('网络错误，请稍后重试');
+      }
+    });
+
+    // 测试连接
+    async function testConnection() {
+      const api_url = document.querySelector('[name="api_url"]').value;
+      const appid = document.querySelector('[name="appid"]').value;
+      const appkey = document.querySelector('[name="appkey"]').value;
+      
+      if (!api_url || !appid || !appkey) {
+        alert('请先填写API地址、AppID和AppKey');
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/api/platforms`);
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('连接成功！支持 ' + result.platforms.length + ' 种登录方式');
+        } else {
+          alert('连接失败: ' + (result.error || '未知错误'));
+        }
+      } catch (error) {
+        console.error('测试错误:', error);
+        alert('网络错误，请检查API地址是否正确');
+      }
+    }
+  </script>
+</body>
+</html>
